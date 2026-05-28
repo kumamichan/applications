@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>顧客管理システム</title>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;600;700&family=Syne:wght@400;600;700;800&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0D0C0A;--surface:#151310;--card:#1C1A16;--card2:#231F1A;--gold:#C8A45A;--gold2:#E4C07A;--text:#F0EAE0;--muted:#8A7F6E;--border:#2E2A22;--border2:#3D3730;--new:#4A8C6A;--new-bg:#0E2018;--ret:#5A7AAC;--ret-bg:#0E1828;--danger:#C46A5A;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased;}
+.header{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:200;}
+.header-inner{max-width:860px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;}
+.logo{display:flex;align-items:center;gap:12px;}
+.logo-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--gold),#8A6A2A);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.logo-text{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--text);letter-spacing:1px;}
+.logo-sub{font-size:10px;color:var(--muted);letter-spacing:2px;}
+.header-tags{display:flex;gap:8px;}
+.tag{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:500;}
+.tag-new{background:var(--new-bg);color:var(--new);border:1px solid rgba(74,140,106,0.3);}
+.tag-ret{background:var(--ret-bg);color:var(--ret);border:1px solid rgba(90,122,172,0.3);}
+.prog-wrap{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 24px;display:none;}
+.prog-wrap.show{display:block;}
+.prog-inner{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px;}
+.prog-dots{display:flex;gap:4px;flex:1;}
+.dot{flex:1;height:3px;background:var(--border2);border-radius:2px;transition:background 0.4s;}
+.dot.done{background:var(--gold);}
+.dot.active{background:var(--gold2);}
+.prog-lbl{font-family:'Syne',sans-serif;font-size:11px;color:var(--muted);letter-spacing:2px;min-width:60px;text-align:right;}
+.main{max-width:860px;margin:0 auto;padding:36px 24px 80px;}
+.sec{display:none;animation:rise 0.4s cubic-bezier(0.22,1,0.36,1);}
+.sec.active{display:block;}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.step-eye{font-family:'Syne',sans-serif;font-size:10px;letter-spacing:4px;color:var(--gold);text-transform:uppercase;margin-bottom:8px;}
+.step-ttl{font-family:'Shippori Mincho B1',serif;font-size:clamp(20px,3vw,28px);font-weight:600;color:var(--text);margin-bottom:6px;}
+.step-hint{font-size:12px;color:var(--muted);margin-bottom:28px;}
+.classify-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:8px;}
+.cls-card{background:var(--card);border:2px solid var(--border);border-radius:16px;padding:30px 20px;text-align:center;cursor:pointer;transition:all 0.22s;position:relative;overflow:hidden;}
+.cls-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity 0.22s;}
+.cls-card.new-c::before{background:radial-gradient(circle at 50% 0%,rgba(74,140,106,0.14) 0%,transparent 70%);}
+.cls-card.ret-c::before{background:radial-gradient(circle at 50% 0%,rgba(90,122,172,0.14) 0%,transparent 70%);}
+.cls-card:hover{transform:translateY(-3px);}
+.cls-card:hover::before{opacity:1;}
+.cls-card.new-c.selected,.cls-card.new-c:hover{border-color:var(--new);box-shadow:0 0 0 1px rgba(74,140,106,0.25),0 16px 48px rgba(74,140,106,0.12);}
+.cls-card.ret-c.selected,.cls-card.ret-c:hover{border-color:var(--ret);box-shadow:0 0 0 1px rgba(90,122,172,0.25),0 16px 48px rgba(90,122,172,0.12);}
+.cls-card.selected::before{opacity:1;}
+.cls-icon{font-size:36px;margin-bottom:14px;}
+.cls-lbl{font-family:'Shippori Mincho B1',serif;font-size:19px;font-weight:600;margin-bottom:6px;}
+.new-c .cls-lbl{color:var(--new);}
+.ret-c .cls-lbl{color:var(--ret);}
+.cls-desc{font-size:11px;color:var(--muted);line-height:1.6;}
+.search-wrap{position:relative;margin-bottom:16px;}
+.search-input{width:100%;background:var(--card);border:1.5px solid var(--border2);border-radius:12px;padding:14px 48px 14px 18px;font-family:'Noto Sans JP',sans-serif;font-size:15px;color:var(--text);outline:none;transition:border-color 0.2s,box-shadow 0.2s;}
+.search-input::placeholder{color:var(--muted);opacity:0.5;}
+.search-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,164,90,0.10);background:var(--card2);}
+.search-icon{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:18px;pointer-events:none;}
+.search-results{background:var(--card2);border:1px solid var(--border2);border-radius:12px;overflow:hidden;display:none;margin-top:4px;}
+.search-results.show{display:block;}
+.sri{padding:14px 18px;cursor:pointer;transition:background 0.15s;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;}
+.sri:last-child{border-bottom:none;}
+.sri:hover{background:var(--card);}
+.sri-av{width:36px;height:36px;border-radius:50%;background:var(--ret-bg);border:1px solid rgba(90,122,172,0.3);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--ret);font-weight:700;flex-shrink:0;}
+.sri-name{font-size:14px;color:var(--text);font-weight:500;}
+.sri-meta{font-size:11px;color:var(--muted);margin-top:2px;}
+.sri-days{margin-left:auto;text-align:right;}
+.sri-days-n{font-family:'Syne',sans-serif;font-size:20px;color:var(--gold);font-weight:700;line-height:1;}
+.sri-days-l{font-size:10px;color:var(--muted);letter-spacing:1px;}
+.sel-cust{background:var(--ret-bg);border:1.5px solid rgba(90,122,172,0.4);border-radius:12px;padding:16px 20px;display:none;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap;}
+.sel-cust.show{display:flex;}
+.sc-av{width:44px;height:44px;border-radius:50%;background:rgba(90,122,172,0.2);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--ret);font-weight:700;flex-shrink:0;}
+.sc-info{flex:1;}
+.sc-name{font-size:16px;color:var(--text);font-weight:500;}
+.sc-meta{font-size:12px;color:var(--muted);margin-top:2px;}
+.sc-days{background:rgba(200,164,90,0.10);border:1px solid rgba(200,164,90,0.22);border-radius:10px;padding:8px 14px;text-align:center;flex-shrink:0;}
+.sc-days-n{font-family:'Syne',sans-serif;font-size:22px;color:var(--gold);font-weight:700;display:block;line-height:1;}
+.sc-days-l{font-size:10px;color:var(--muted);letter-spacing:1px;}
+.sc-clear{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;padding:4px;transition:color 0.15s;margin-left:auto;}
+.sc-clear:hover{color:var(--danger);}
+.no-res{padding:20px;text-align:center;color:var(--muted);font-size:13px;}
+.fg{margin-bottom:20px;}
+.fl{display:block;font-size:10px;font-weight:500;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+.fl .req{color:var(--gold);}
+.ti{width:100%;background:var(--card);border:1.5px solid var(--border2);border-radius:12px;padding:14px 18px;font-family:'Noto Sans JP',sans-serif;font-size:14px;color:var(--text);outline:none;transition:border-color 0.2s,box-shadow 0.2s;}
+.ti::placeholder{color:var(--muted);opacity:0.45;}
+.ti:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,164,90,0.10);background:var(--card2);}
+input[type="date"].ti{color-scheme:dark;}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
+.pill{padding:9px 16px;background:var(--card);border:1.5px solid var(--border2);border-radius:50px;font-size:12px;color:var(--muted);cursor:pointer;transition:all 0.15s;white-space:nowrap;user-select:none;}
+.pill:hover{color:var(--text);background:var(--card2);}
+.pill.on{background:rgba(200,164,90,0.10);border-color:var(--gold);color:var(--gold2);font-weight:500;}
+.voice-wrap{background:var(--card);border:1.5px solid var(--border2);border-radius:14px;overflow:hidden;transition:border-color 0.2s;}
+.voice-wrap:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,164,90,0.08);}
+.voice-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--border);}
+.mic-btn{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:50px;border:1.5px solid var(--border2);background:var(--card2);color:var(--muted);font-family:'Noto Sans JP',sans-serif;font-size:12px;cursor:pointer;transition:all 0.15s;}
+.mic-btn:hover{border-color:var(--gold);color:var(--gold);}
+.mic-btn.rec{background:rgba(196,106,90,0.12);border-color:var(--danger);color:var(--danger);animation:pulse 1.2s infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(196,106,90,0.35)}50%{box-shadow:0 0 0 6px rgba(196,106,90,0)}}
+.mic-dot{width:7px;height:7px;border-radius:50%;background:currentColor;}
+.rec .mic-dot{animation:blink 0.8s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.25}}
+.voice-ta{width:100%;min-height:100px;background:transparent;border:none;padding:14px 18px;font-family:'Noto Sans JP',sans-serif;font-size:13px;color:var(--text);resize:vertical;outline:none;line-height:1.8;}
+.voice-ta::placeholder{color:var(--muted);opacity:0.4;}
+.voice-cc{padding:5px 14px;text-align:right;font-size:10px;color:var(--muted);border-top:1px solid var(--border);}
+.prev-box{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:16px;}
+.prev-lbl{font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:8px;}
+.prev-txt{font-size:13px;color:var(--text);line-height:1.8;opacity:0.85;white-space:pre-wrap;}
+.prev-empty{font-size:12px;color:var(--muted);font-style:italic;}
+.btn-row{display:flex;gap:12px;justify-content:flex-end;margin-top:28px;padding-top:22px;border-top:1px solid var(--border);}
+.btn{padding:12px 26px;border-radius:50px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;cursor:pointer;border:none;transition:all 0.2s;}
+.btn-ghost{background:transparent;border:1.5px solid var(--border2);color:var(--muted);}
+.btn-ghost:hover{border-color:var(--text);color:var(--text);}
+.btn-primary{background:linear-gradient(135deg,var(--gold),#8A6A2A);color:#0D0C0A;}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(200,164,90,0.30);}
+.err{font-size:11px;color:var(--danger);margin-top:6px;display:none;}
+.has-err .err{display:block;}
+.has-err .ti{border-color:var(--danger);}
+.ei{display:none;margin-top:8px;font-size:11px;color:var(--danger);}
+.ei.show{display:block;}
+.success-page{display:none;animation:rise 0.5s ease;}
+.success-page.active{display:block;}
+.success-hero{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:50px 36px;text-align:center;margin-bottom:18px;position:relative;overflow:hidden;}
+.success-hero::before{content:'';position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(200,164,90,0.10) 0%,transparent 70%);}
+.s-check{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#8A6A2A);display:flex;align-items:center;justify-content:center;margin:0 auto 22px;font-size:26px;position:relative;}
+.s-ttl{font-family:'Shippori Mincho B1',serif;font-size:26px;color:var(--text);margin-bottom:6px;}
+.s-sub{font-size:13px;color:var(--muted);margin-bottom:24px;}
+.type-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 20px;border-radius:50px;font-size:13px;font-weight:500;}
+.type-badge.new{background:var(--new-bg);color:var(--new);border:1px solid rgba(74,140,106,0.3);}
+.type-badge.ret{background:var(--ret-bg);color:var(--ret);border:1px solid rgba(90,122,172,0.3);}
+.toast{border-radius:12px;padding:13px 18px;font-size:13px;text-align:center;margin:14px 0;display:none;}
+.toast.show{display:block;animation:rise 0.3s ease;}
+.toast.sending{background:rgba(200,164,90,0.08);color:var(--gold);border:1px solid rgba(200,164,90,0.18);}
+.toast.ok{background:rgba(74,140,106,0.08);color:var(--new);border:1px solid rgba(74,140,106,0.2);}
+.toast.err-t{background:rgba(196,106,90,0.08);color:var(--danger);border:1px solid rgba(196,106,90,0.2);}
+.toast.warn{background:rgba(200,164,90,0.07);color:var(--gold);border:1px solid rgba(200,164,90,0.14);}
+.sum-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:26px 30px;margin-bottom:14px;}
+.sum-card h3{font-family:'Syne',sans-serif;font-size:11px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+.sum-row{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid rgba(46,42,34,0.5);align-items:flex-start;}
+.sum-row:last-child{border-bottom:none;}
+.sum-k{font-size:10px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;min-width:110px;flex-shrink:0;padding-top:2px;}
+.sum-v{font-size:13px;color:var(--text);line-height:1.7;flex:1;white-space:pre-wrap;word-break:break-word;}
+.days-hl{display:inline-flex;align-items:center;gap:6px;background:rgba(200,164,90,0.10);border:1px solid rgba(200,164,90,0.22);border-radius:8px;padding:4px 12px;}
+.days-hl .num{font-family:'Syne',sans-serif;font-size:18px;color:var(--gold);font-weight:700;}
+.days-hl .lbl{font-size:11px;color:var(--muted);}
+.btn-reset{display:block;width:100%;padding:14px;background:transparent;border:1.5px solid var(--border2);border-radius:12px;color:var(--muted);font-family:'Syne',sans-serif;font-size:13px;font-weight:600;letter-spacing:2px;cursor:pointer;text-align:center;transition:all 0.2s;margin-top:14px;}
+.btn-reset:hover{border-color:var(--gold);color:var(--gold);}
+@media(max-width:600px){.main{padding:24px 16px 60px;}.classify-grid{grid-template-columns:1fr;}.header-inner{padding:12px 16px;}.sum-row{flex-direction:column;gap:4px;}.sum-k{min-width:unset;}.success-hero{padding:36px 20px;}.sum-card{padding:20px 16px;}.sel-cust{flex-wrap:wrap;}}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">✂</div>
+      <div>
+        <div class="logo-text">Customer Manager</div>
+        <div class="logo-sub">Hair Salon</div>
+      </div>
+    </div>
+    <div class="header-tags">
+      <span class="tag tag-new">新規</span>
+      <span class="tag tag-ret">再来</span>
+    </div>
+  </div>
+</div>
+<div class="prog-wrap" id="prog-wrap">
+  <div class="prog-inner">
+    <div class="prog-dots" id="prog-dots"></div>
+    <div class="prog-lbl" id="prog-lbl">1 / 7</div>
+  </div>
+</div>
+<div class="main">
+
+  <!-- Q1: 顧客分類 -->
+  <div class="sec active" id="s1">
+    <div class="step-eye">Step 01</div>
+    <div class="step-ttl">顧客分類</div>
+    <div class="step-hint">今回の来店タイプを選択してください</div>
+    <div class="classify-grid">
+      <div class="cls-card new-c" onclick="selType('新規顧客',this)">
+        <div class="cls-icon">🌱</div>
+        <div class="cls-lbl">新規顧客</div>
+        <div class="cls-desc">初めてのお客様を<br>新規登録します</div>
+      </div>
+      <div class="cls-card ret-c" onclick="selType('再来客',this)">
+        <div class="cls-icon">🔁</div>
+        <div class="cls-lbl">再来客</div>
+        <div class="cls-desc">既存のお客様を<br>検索して記録します</div>
+      </div>
+    </div>
+    <div class="ei" id="e1">顧客分類を選択してください</div>
+    <div class="btn-row"><button class="btn btn-primary" onclick="q1Next()">次へ →</button></div>
+  </div>
+
+  <!-- NEW S2: 顧客名 -->
+  <div class="sec" id="ns2">
+    <div class="step-eye">Step 02 / 新規登録</div>
+    <div class="step-ttl">顧客名</div>
+    <div class="step-hint">お客様の氏名を入力してください</div>
+    <div class="fg" id="fg-name"><label class="fl">氏名（漢字）<span class="req">*</span></label><input type="text" class="ti" id="f-name" placeholder="例：山田 花子"><div class="err">氏名を入力してください</div></div>
+    <div class="fg"><label class="fl">フリガナ</label><input type="text" class="ti" id="f-kana" placeholder="例：ヤマダ ハナコ"></div>
+    <div class="fg" id="fg-staff-new"><label class="fl">担当スタッフ名<span class="req">*</span></label><input type="text" class="ti" id="f-staff-new" placeholder="例：田中、スズキ など" list="staff-suggest-new"><datalist id="staff-suggest-new"></datalist><div class="err">担当スタッフ名を入力してください</div></div>
+    <div class="btn-row"><button class="btn btn-ghost" onclick="backQ1()">← 戻る</button><button class="btn btn-primary" onclick="nNext(2)">次へ →</button></div>
+  </div>
+
+  <!-- NEW S3: 来店経路 -->
+  <div class="sec" id="ns3">
+    <div class="step-eye">Step 03 / 新規登録</div>
+    <div class="step-ttl">来店経路</div>
+    <div class="step-hint">どこでサロンを知りましたか？（複数選択可）</div>
+    <div class="pills" id="ps-src">
+      <span class="pill" onclick="tog(this)">📱 Instagram</span>
+      <span class="pill" onclick="tog(this)">📱 TikTok</span>
+      <span class="pill" onclick="tog(this)">🔍 Google検索</span>
+      <span class="pill" onclick="tog(this)">🗺️ Googleマップ</span>
+      <span class="pill" onclick="tog(this)">💻 ホットペッパー</span>
+      <span class="pill" onclick="tog(this)">👨‍👩‍👧 家族の紹介</span>
+      <span class="pill" onclick="tog(this)">🤝 友人・知人</span>
+      <span class="pill" onclick="tog(this)">🚶 通りがかり</span>
+      <span class="pill" onclick="tog(this)">その他</span>
+    </div>
+    <div class="ei" id="e-src">来店経路を選択してください</div>
+    <div class="btn-row"><button class="btn btn-ghost" onclick="nBack(3)">← 戻る</button><button class="btn btn-primary" onclick="nNext(3)">次へ →</button></div>
+  </div>
+
+  <!-- NEW S4: 連絡手段 -->
+  <div class="sec" id="ns4">
+    <div class="step-eye">Step 04 / 新規登録</div>
+    <div class="step-ttl">連絡手段</div>
+    <div class="step-hint">主な連絡手段を選択してください（複数選択可）</div>
+    <div class="pills" id="ps-cnt">
+      <span class="pill" onclick="tog(this)">💚 個人LINE</span>
+      <span class="pill" onclick="tog(this)">📣 LINE公式</span>
+      <span class="pill" onclick="tog(this)">📷 Instagram DM</span>
+      <span class="pill" onclick="tog(this)">💻 ホットペッパー</span>
+      <span class="pill" onclick="tog(this)">📞 電話</span>
+      <span class="pill" onclick="tog(this)">📧 メール</span>
+      <span class="pill" onclick="tog(this)">連絡手段なし</span>
+    </div>
+    <div class="ei" id="e-cnt">連絡手段を選択してください</div>
+    <div class="btn-row"><button class="btn btn-ghost" onclick="nBack(4)">← 戻る</button><button class="btn btn-primary" onclick="nNext(4)">次へ →</button></div>
+  </div>
+
+  <!-- NEW S5: 来店動機 -->
+  <div class="sec" id="ns5">
+    <div class="step-eye">Step 05 / 新規登録</div>
+    <div class="step-ttl">来店動機</div>
+    <div class="step-hint">来店された主な動機を選択してください（複数選択可）</div>
+    <div class="pills" id="ps-mot">
+      <span class="pill" onclick="tog(this)">✂️ カットしたかった</span>
+      <span class="pill" onclick="tog(this)">🎨 カラーしたかった</span>
+      <span class="pill" onclick="tog(this)">💫 パーマ・縮毛矯正</span>
+      <span class="pill" onclick="tog(this)">✨ トリートメント</span>
+      <span class="pill" onclick="tog(this)">👤 スタッフ指名</span>
+      <span class="pill" onclick="tog(this)">🎉 イベント・特別な日</span>
+      <span class="pill" onclick="tog(this)">💰 キャンペーン・割引</span>
+      <span class="pill" onclick="tog(this)">🌟 雰囲気を変えたかった</span>
+    </div>
+    <div class="ei" id="e-mot">来店動機を選択してください</div>
+    <div class="btn-row"><button class="btn btn-ghost" onclick="nBack(5)">← 戻る</button><button class="btn btn-primary" onclick="nNext(5)">次へ →</button></div>
+  </div>
+
+  <!-- NEW S6: 来店日・次回提案 -->
+  <div class="sec" id="ns6">
+    <div class="step-eye">Step 06 / 新規登録</div>
+    <div class="step-ttl">来店日・次回提案</div>
+    <div class="step-hint">来店日と次回の提案を記録してください</div>
+    <div class="fg" id="fg-ndt"><label class="fl">来店日<span class="req">*</span></label><input type="date" class="ti" id="f-ndt"><div class="err">来店日を入力してください</div></div>
+    <div class="fg"><label class="fl">次回提案メニュー</label>
+      <div class="pills" id="ps-nm">
+        <span class="pill" onclick="tog(this)">✂️ カット</span><span class="pill" onclick="tog(this)">🎨 カラー</span><span class="pill" onclick="tog(this)">💫 パーマ</span><span class="pill" onclick="tog(this)">💆 縮毛矯正</span><span class="pill" onclick="tog(this)">✨ トリートメント</span><span class="pill" onclick="tog(this)">🛁 ヘッドスパ</span><span class="pill" onclick="tog(this)">未定</span>
+      </div>
+    </div>
+    <div class="fg"><label class="fl">次回来店目安</label>
+      <div class="pills" id="ps-nv">
+        <span class="pill" onclick="togS(this,'ps-nv')">1ヶ月後</span><span class="pill" onclick="togS(this,'ps-nv')">1.5ヶ月後</span><span class="pill" onclick="togS(this,'ps-nv')">2ヶ月後</span><span class="pill" onclick="togS(this,'ps-nv')">3ヶ月後</span><span class="pill" onclick="togS(this,'ps-nv')">未定</span>
+      </div>
+    </div>
+    <div class="btn-row"><button class="btn btn-ghost" onclick="nBack(6)">← 戻る</button><button class="btn btn-primary" onclick="nNext(6)">次へ →</button></div>
+  </div>
+
+  <!-- NEW S7: 特記事項・今回の会話 -->
+  <div class="sec" id="ns7">
+    <div class="step-eye">Step 07 / 新規登録</div>
+    <div class="step-ttl">特記事項・今回の会話</div>
+    <div class="step-hint">特記事項と今回施術中の会話内容を記録してください</div>
+    <div class="fg"><label class="fl">特記事項タグ</label>
+      <div class="pills" id="ps-tag">
+        <span class="pill" onclick="tog(this)">⚠️ カラーアレルギー</span><span class="pill" onclick="tog(this)">⚠️ 頭皮敏感</span><span class="pill" onclick="tog(this)">💆 首の痛み配慮</span><span class="pill" onclick="tog(this)">🌊 くせ毛強め</span><span class="pill" onclick="tog(this)">💧 超乾燥毛</span><span class="pill" onclick="tog(this)">🔥 ハイダメージ</span><span class="pill" onclick="tog(this)">⏱️ 時短希望</span><span class="pill" onclick="tog(this)">🤫 静かに過ごしたい</span>
+      </div>
+    </div>
+    <div class="fg"><label class="fl">特記メモ</label><textarea class="ti" id="f-note" rows="3" placeholder="アレルギー、体調など..." style="resize:vertical;line-height:1.8;"></textarea></div>
+    <div class="fg"><label class="fl">今回の会話内容 <span style="color:var(--gold);font-size:10px;margin-left:6px;">🎤 音声入力対応</span></label>
+      <div class="voice-wrap">
+        <div class="voice-bar"><button class="mic-btn" id="mic1" onclick="toggleVoice('ta1','mic1','cc1')"><span class="mic-dot"></span><span>🎤 音声入力</span></button><span style="font-size:11px;color:var(--muted);">テキスト入力も可</span></div>
+        <textarea class="voice-ta" id="ta1" placeholder="今回施術中に話した内容、お客様の近況など…"></textarea>
+        <div class="voice-cc"><span id="cc1">0</span> 文字</div>
+      </div>
+    </div>
+    <!-- 手書きカルテ -->
+    <div class="fg" style="margin-top:8px;">
+      <label class="fl">✏️ 手書きカルテ <span style="color:var(--muted);font-size:10px;font-weight:400;">（指またはペンで描けます）</span></label>
+      <div class="karte-canvas-wrap">
+        <div class="karte-toolbar">
+          <button class="karte-btn active" id="karte-mode-draw" onclick="setKarteMode('draw')">✏️ 描く</button>
+          <button class="karte-btn" id="karte-mode-erase" onclick="setKarteMode('erase')">⬜ 消す</button>
+          <span style="font-size:11px;color:var(--muted);">色：</span>
+          <div class="color-dot selected" style="background:#1A1714;" onclick="setKarteColor('#1A1714',this)"></div>
+          <div class="color-dot" style="background:#C0392B;" onclick="setKarteColor('#C0392B',this)"></div>
+          <div class="color-dot" style="background:#2471A3;" onclick="setKarteColor('#2471A3',this)"></div>
+          <div class="color-dot" style="background:#4A8C6A;" onclick="setKarteColor('#4A8C6A',this)"></div>
+          <span style="font-size:11px;color:var(--muted);">太さ：</span>
+          <input type="range" class="size-slider" id="karte-size" min="1" max="20" value="3">
+          <button class="karte-btn danger" onclick="clearKarte()">🗑️ クリア</button>
+        </div>
+        <canvas id="karte-canvas" height="300"></canvas>
+      </div>
+    </div>
+    <!-- 写真アップロード -->
+    <div class="fg" style="margin-top:8px;">
+      <label class="fl">📷 施術後写真（最大3枚）</label>
+      <div class="photo-grid">
+        <div class="photo-slot" id="photo-slot-0" onclick="triggerPhoto(0)">
+          <div class="ph-icon">📷</div><div class="ph-lbl">写真①</div>
+        </div>
+        <div class="photo-slot" id="photo-slot-1" onclick="triggerPhoto(1)">
+          <div class="ph-icon">📷</div><div class="ph-lbl">写真②</div>
+        </div>
+        <div class="photo-slot" id="photo-slot-2" onclick="triggerPhoto(2)">
+          <div class="ph-icon">📷</div><div class="ph-lbl">写真③</div>
+        </div>
+      </div>
+      <input type="file" class="photo-input" id="photo-input-0" accept="image/*" onchange="handlePhoto(0,this)">
+      <input type="file" class="photo-input" id="photo-input-1" accept="image/*" onchange="handlePhoto(1,this)">
+      <input type="file" class="photo-input" id="photo-input-2" accept="image/*" onchange="handlePhoto(2,this)">
+    </div>
+    <div class="btn-row"><button class="btn btn-ghost" onclick="nBack(7)">← 戻る</button><button class="btn btn-primary" onclick="submitNew()">登録する ✓</button></div>
+  </div>
+
+  <!-- RET S2: 顧客検索 -->
+  <div class="sec" id="rs2">
+    <div class="step-eye">Step 02 / 再来客</div>
+    <div class="step-ttl">顧客検索</div>
+    <div class="step-hint">お名前で既存のお客様を検索してください</div>
+    <div class="sel-cust" id="sel-cust">
+      <div class="sc-av" id="sc-av"></div>
+      <div class="sc-info"><div class="sc-name" id="sc-nm"></div><div class="sc-meta" id="sc-mt"></div></div>
+      <div class="sc-days" id="sc-days" style="display:none;"><span class="sc-days-n" id="sc-dn"></span><span class="sc-days-l">日ぶりの来店</span></div>
+      <button class="sc-clear" onclick="clearSel()">✕</button>
+    </div>
+    <div class="search-wrap" id="sw">
+      <input type="text" class="search-input" id="si" placeholder="お名前で検索..." oninput="searchCust(this.value)">
+      <span class="search-icon">🔍</span>
+      <div class="search-results" id="sr"></div>
+    </div>
+    <div class="ei" id="e-sr">お客様を選択してください</div>
+    <div class="fg" id="fg-staff-ret" style="margin-top:16px;"><label class="fl">担当スタッフ名<span class="req">*</span></label><input type="text" class="ti" id="f-staff-ret" placeholder="例：田中、スズキ など" list="staff-suggest-ret"><datalist id="staff-suggest-ret"></datalist><div class="err">担当スタッフ名を入力してください</div></div>
+    <div class="btn-row"><button class="btn btn-ghost" onclick="backQ1()">← 戻る</button><button class="btn btn-primary" onclick="rNext(2)">次へ →</button></div>
+  </div>
+
+  <!-- RET S3: 来店日・次回提案 -->
+  <div class="sec" id="rs3">
+    <div class="step-eye">Step 03 / 再来客</div>
+    <div class="step-ttl">来店日・次回提案</div>
+    <div class="step-hint">来店日と次回提案を記録してください</div>
+    <div class="fg" id="fg-rdt"><label class="fl">来店日<span class="req">*</span></label><input type="date" class="ti" id="f-rdt"><div class="err">来店日を入力してください</div></div>
+    <div class="fg"><label class="fl">次回提案メニュー</label>
+      <div class="pills" id="ps-rnm">
+        <span class="pill" onclick="tog(this)">✂️ カット</span><span class="pill" onclick="tog(this)">🎨 カラー</span><span class="pill" onclick="tog(this)">💫 パーマ</span><span class="pill" onclick="tog(this)">💆 縮毛矯正</span><span class="pill" onclick="tog(this)">✨ トリートメント</span><span class="pill" onclick="tog(this)">🛁 ヘッドスパ</span><span class="pill" onclick="tog(this)">未定</span>
+      </div>
+    </div>
+    <div class="fg"><label class="fl">次回来店目安</label>
+      <div class="pills" id="ps-rnv">
+        <span class="pill" onclick="togS(this,'ps-rnv')">1ヶ月後</span><span class="pill" onclick="togS(this,'ps-rnv')">1.5ヶ月後</span><span class="pill" onclick="togS(this,'ps-rnv')">2ヶ月後</span><span class="pill" onclick="togS(this,'ps-rnv')">3ヶ月後</span><span class="pill" onclick="togS(this,'ps-rnv')">未定</span>
+      </div>
+    </div>
+    <div class="btn-row"><button class="btn btn-ghost" onclick="rBack(3)">← 戻る</button><button class="btn btn-primary" onclick="rNext(3)">次へ →</button></div>
+  </div>
+
+  <!-- RET S4: 会話記録 -->
+  <div class="sec" id="rs4">
+    <div class="step-eye">Step 04 / 再来客</div>
+    <div class="step-ttl">会話内容の記録</div>
+    <div class="step-hint">過去の会話を確認しながら、今回の会話を記録してください</div>
+    <div class="fg"><label class="fl">前々回の会話内容（参照）</label><div class="prev-box" id="pb2"><div class="prev-empty">記録なし</div></div></div>
+    <div class="fg"><label class="fl">前回の会話内容（参照）</label><div class="prev-box" id="pb1"><div class="prev-empty">記録なし</div></div></div>
+    <!-- 前回カルテ参照 -->
+    <div class="fg"><label class="fl">✏️ 前回のカルテ（参照）</label><div id="prev-karte-wrap"><div class="prev-empty" style="color:var(--muted);font-size:12px;font-style:italic;">記録なし</div></div></div>
+    <!-- 前回写真参照 -->
+    <div class="fg"><label class="fl">📷 前回の施術写真（参照）</label><div class="photos-prev-grid" id="prev-photos-wrap"><div class="photos-prev-empty">記録なし</div></div></div>
+    <!-- 今回カルテ -->
+    <div class="fg" style="margin-top:4px;">
+      <label class="fl">✏️ 今回のカルテ <span style="color:var(--muted);font-size:10px;font-weight:400;">（指またはペンで描けます）</span></label>
+      <div class="karte-canvas-wrap">
+        <div class="karte-toolbar">
+          <button class="karte-btn active" id="karte-mode-draw-r" onclick="setKarteMode('draw','ret')">✏️ 描く</button>
+          <button class="karte-btn" id="karte-mode-erase-r" onclick="setKarteMode('erase','ret')">⬜ 消す</button>
+          <span style="font-size:11px;color:var(--muted);">色：</span>
+          <div class="color-dot selected" style="background:#1A1714;" onclick="setKarteColor('#1A1714',this,'ret')"></div>
+          <div class="color-dot" style="background:#C0392B;" onclick="setKarteColor('#C0392B',this,'ret')"></div>
+          <div class="color-dot" style="background:#2471A3;" onclick="setKarteColor('#2471A3',this,'ret')"></div>
+          <div class="color-dot" style="background:#4A8C6A;" onclick="setKarteColor('#4A8C6A',this,'ret')"></div>
+          <span style="font-size:11px;color:var(--muted);">太さ：</span>
+          <input type="range" class="size-slider" id="karte-size-r" min="1" max="20" value="3">
+          <button class="karte-btn danger" onclick="clearKarte('ret')">🗑️ クリア</button>
+        </div>
+        <canvas id="karte-canvas-ret" height="300"></canvas>
+      </div>
+    </div>
+    <!-- 今回写真 -->
+    <div class="fg" style="margin-top:8px;">
+      <label class="fl">📷 今回の施術写真（最大3枚）</label>
+      <div class="photo-grid">
+        <div class="photo-slot" id="photo-slot-r0" onclick="triggerPhoto(0,'ret')"><div class="ph-icon">📷</div><div class="ph-lbl">写真①</div></div>
+        <div class="photo-slot" id="photo-slot-r1" onclick="triggerPhoto(1,'ret')"><div class="ph-icon">📷</div><div class="ph-lbl">写真②</div></div>
+        <div class="photo-slot" id="photo-slot-r2" onclick="triggerPhoto(2,'ret')"><div class="ph-icon">📷</div><div class="ph-lbl">写真③</div></div>
+      </div>
+      <input type="file" class="photo-input" id="photo-input-r0" accept="image/*" onchange="handlePhoto(0,this,'ret')">
+      <input type="file" class="photo-input" id="photo-input-r1" accept="image/*" onchange="handlePhoto(1,this,'ret')">
+      <input type="file" class="photo-input" id="photo-input-r2" accept="image/*" onchange="handlePhoto(2,this,'ret')">
+    </div>
+    <div class="fg"><label class="fl">今回の会話内容 <span style="color:var(--gold);font-size:10px;margin-left:6px;">🎤 音声入力対応</span></label>
+      <div class="voice-wrap">
+        <div class="voice-bar"><button class="mic-btn" id="mic2" onclick="toggleVoice('ta2','mic2','cc2')"><span class="mic-dot"></span><span>🎤 音声入力</span></button><span style="font-size:11px;color:var(--muted);">テキスト入力も可</span></div>
+        <textarea class="voice-ta" id="ta2" placeholder="今回施術中に話した内容、お客様の近況など…"></textarea>
+        <div class="voice-cc"><span id="cc2">0</span> 文字</div>
+      </div>
+    </div>
+    <div class="btn-row"><button class="btn btn-ghost" onclick="rBack(4)">← 戻る</button><button class="btn btn-primary" onclick="submitRet()">更新する ✓</button></div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="success-page" id="sp">
+    <div class="success-hero">
+      <div class="s-check">✓</div>
+      <div class="s-ttl" id="s-ttl"></div>
+      <div class="s-sub" id="s-sub"></div>
+      <div id="s-badge"></div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <div class="sum-card"><h3>登録内容</h3><div id="sum"></div></div>
+    <button class="btn-reset" onclick="resetAll()">＋ 次のお客様を登録する</button>
+  </div>
+
+</div>
+<script>
+// GAS URL - localStorageから読み込む（setup.htmlで設定）
+var GAS_URL = 'https://script.google.com/macros/s/AKfycbxWY3RvnJN-QBfWD1pbObNRwb_FLY7u5qf3-deGvcJH6IamQvXH0Y0aPRB-3RX20bA7kg/exec'; // 顧客管理GAS URL
+var d={};
+var ctype='',selCust=null,vRecs={};
+var TN=7,TR=4;
+
+// ── LOCAL DB ──
+function getDB(){try{return JSON.parse(localStorage.getItem('hcs')||'[]');}catch{return[];}}
+function saveDB(l){try{localStorage.setItem('hcs',JSON.stringify(l));}catch{}}
+(function initSample(){
+  if(getDB().length===0)saveDB([
+    {id:1,name:'山田 花子',kana:'ヤマダ ハナコ',lastVisit:'2025-03-10',conv1:'旅行の話（沖縄が楽しかったと話していた）',conv2:'ダイエット始めたと話していた'},
+    {id:2,name:'鈴木 美咲',kana:'スズキ ミサキ',lastVisit:'2025-04-02',conv1:'ヨガを始めた、新しい職場に慣れてきたとのこと',conv2:'引越しの話、新しいカフェを見つけた'},
+    {id:3,name:'田中 さくら',kana:'タナカ サクラ',lastVisit:'2025-02-20',conv1:'来月結婚式があると話していた',conv2:'婚活を頑張っていると話していた'},
+  ]);
+})();
+
+// ── PROGRESS ──
+function initProg(n){
+  var w=document.getElementById('prog-wrap'),dots=document.getElementById('prog-dots');
+  w.classList.add('show');dots.innerHTML='';
+  for(var i=1;i<=n;i++){var el=document.createElement('div');el.className='dot';el.id='d'+i;dots.appendChild(el);}
+}
+function setProg(s,n){
+  for(var i=1;i<=n;i++){var el=document.getElementById('d'+i);if(!el)continue;el.classList.remove('done','active');if(i<s)el.classList.add('done');if(i===s)el.classList.add('active');}
+  document.getElementById('prog-lbl').textContent=s+' / '+n;
+}
+
+// ── Q1 ──
+function selType(v,el){document.querySelectorAll('.cls-card').forEach(function(c){c.classList.remove('selected');});el.classList.add('selected');ctype=v;document.getElementById('e1').classList.remove('show');}
+function q1Next(){
+  if(!ctype){document.getElementById('e1').classList.add('show');return;}
+  hide('s1');
+  if(ctype==='新規顧客'){initProg(TN);setProg(2,TN);show('ns2');}
+  else{initProg(TR);setProg(2,TR);show('rs2');document.getElementById('f-rdt').value=today();}
+  scr();
+}
+function backQ1(){document.querySelectorAll('.sec').forEach(function(s){s.classList.remove('active');});document.getElementById('prog-wrap').classList.remove('show');show('s1');ctype='';document.querySelectorAll('.cls-card').forEach(function(c){c.classList.remove('selected');});scr();}
+
+// ── NEW FLOW ──
+function nNext(s){
+  if(s===2){
+    var v=document.getElementById('f-name').value.trim();
+    if(!v){document.getElementById('fg-name').classList.add('has-err');return;}
+    document.getElementById('fg-name').classList.remove('has-err');
+    var st=document.getElementById('f-staff-new').value.trim();
+    if(!st){document.getElementById('fg-staff-new').classList.add('has-err');return;}
+    document.getElementById('fg-staff-new').classList.remove('has-err');
+    d.name=v;d.kana=document.getElementById('f-kana').value.trim();d.staff=st;
+    addStaffSuggest(st);sw('ns',2,3,TN);}
+  else if(s===3){var v=pills('ps-src');if(!v){document.getElementById('e-src').classList.add('show');return;}document.getElementById('e-src').classList.remove('show');d.source=v;sw('ns',3,4,TN);}
+  else if(s===4){var v=pills('ps-cnt');if(!v){document.getElementById('e-cnt').classList.add('show');return;}document.getElementById('e-cnt').classList.remove('show');d.contact=v;sw('ns',4,5,TN);}
+  else if(s===5){var v=pills('ps-mot');if(!v){document.getElementById('e-mot').classList.add('show');return;}document.getElementById('e-mot').classList.remove('show');d.motive=v;sw('ns',5,6,TN);document.getElementById('f-ndt').value=today();}
+  else if(s===6){var v=document.getElementById('f-ndt').value;if(!v){document.getElementById('fg-ndt').classList.add('has-err');return;}document.getElementById('fg-ndt').classList.remove('has-err');d.date=v;d.nextMenu=pills('ps-nm');d.nextVisit=pills('ps-nv');sw('ns',6,7,TN);setTimeout(function(){initKarte('new');},200);}
+}
+function nBack(s){if(s===2){backQ1();return;}sw('ns',s,s-1,TN);}
+function submitNew(){
+  d.type='新規顧客';d.tags=pills('ps-tag');d.note=document.getElementById('f-note').value.trim();d.staff=d.staff||document.getElementById('f-staff-new').value.trim();
+  d.conv1=document.getElementById('ta1').value.trim();d.conv2='';d.daysSince='—';d.timestamp=new Date().toLocaleString('ja-JP');
+  var newId=Date.now();
+  var db=getDB();db.push({id:newId,name:d.name,kana:d.kana,lastVisit:d.date,conv1:d.conv1,conv2:'',tags:d.tags||'',note:d.note||''});saveDB(db);
+  // カルテ・写真を保存
+  var karteUrl=getKarteDataURL('new');
+  saveCustomerKarte(newId, karteUrl, [photoData['new'][0],photoData['new'][1],photoData['new'][2]]);
+  showSuccess();sendGAS(Object.assign({},d));
+}
+
+// ── RET FLOW ──
+function searchCust(q){
+  var res=document.getElementById('sr');
+  if(!q.trim()){res.classList.remove('show');return;}
+  // 新規・再来どちらも検索対象（全顧客DB）
+  var hits=getDB().filter(function(c){return c.name.includes(q)||(c.kana&&c.kana.includes(q));});
+  if(!hits.length){res.innerHTML='<div class="no-res">お客様が見つかりません</div>';res.classList.add('show');return;}
+  res.innerHTML=hits.map(function(c){
+    var ds=c.lastVisit?daysSince(c.lastVisit):null;
+    var isNew=!c.lastVisit||c.lastVisit==='';
+    var badge=isNew
+      ?'<span style="font-size:10px;padding:2px 7px;border-radius:10px;background:#0E2018;color:#4A8C6A;margin-left:6px;">初回</span>'
+      :'<span style="font-size:10px;padding:2px 7px;border-radius:10px;background:#0E1828;color:#5A7AAC;margin-left:6px;">再来</span>';
+    var tags=c.tags?'<div style="font-size:10px;color:var(--red);margin-top:3px;">⚠️ '+c.tags+'</div>':'';
+    var daysHtml=ds!==null?'<div class="sri-days"><div class="sri-days-n">'+ds+'</div><div class="sri-days-l">日前</div></div>':'';
+    return '<div class="sri" onclick="selCustFn('+c.id+')" style="flex-direction:column;align-items:flex-start;gap:4px;">'
+      +'<div style="display:flex;align-items:center;gap:10px;width:100%;">'
+      +'<div class="sri-av">'+c.name.charAt(0)+'</div>'
+      +'<div style="flex:1;">'
+      +'<div class="sri-name">'+c.name+badge+'</div>'
+      +'<div class="sri-meta">'+(c.kana||'')+' '+(c.lastVisit?'前回：'+c.lastVisit:'')+'</div>'
+      +tags
+      +'</div>'
+      +daysHtml
+      +'</div></div>';
+  }).join('');
+  res.classList.add('show');
+}
+function selCustFn(id){
+  var c=getDB().find(function(x){return x.id===id;});if(!c)return;
+  selCust=c;
+  document.getElementById('sw').style.display='none';
+  document.getElementById('sr').classList.remove('show');
+  var sc=document.getElementById('sel-cust');sc.classList.add('show');
+  document.getElementById('sc-av').textContent=c.name.charAt(0);
+  document.getElementById('sc-nm').textContent=c.name+(c.kana?'（'+c.kana+'）':'');
+  document.getElementById('sc-mt').textContent=c.lastVisit?'前回来店：'+c.lastVisit:'初回登録済み';
+  var ds=c.lastVisit?daysSince(c.lastVisit):null;
+  var badge=document.getElementById('sc-days');
+  if(ds!==null){badge.style.display='block';document.getElementById('sc-dn').textContent=ds;}else{badge.style.display='none';}
+  document.getElementById('e-sr').classList.remove('show');
+
+  // ── 特記事項・タグをすぐ表示 ──
+  var specialEl=document.getElementById('sel-special');
+  if(!specialEl){
+    specialEl=document.createElement('div');
+    specialEl.id='sel-special';
+    specialEl.style.cssText='margin-top:10px;';
+    sc.after(specialEl);
+  }
+  var tags=c.tags||'';
+  var note=c.note||'';
+  if(tags||note){
+    specialEl.innerHTML=
+      '<div style="background:rgba(196,106,90,0.08);border:1px solid rgba(196,106,90,0.25);border-radius:10px;padding:12px 16px;font-size:12px;line-height:1.8;">'
+      +(tags?'<div style="color:#C46A5A;font-weight:700;margin-bottom:4px;">⚠️ 特記タグ：'+tags+'</div>':'')
+      +(note?'<div style="color:var(--muted);">📝 特記メモ：'+note+'</div>':'')
+      +'</div>';
+    specialEl.style.display='block';
+  } else {
+    specialEl.style.display='none';
+  }
+
+  // ── 前回カルテ・写真を表示 ──
+  showPrevKarteAndPhotos(c.id);
+
+  // ── 前回・前々回の会話内容を検索ステップですぐ表示 ──
+  var previewEl=document.getElementById('conv-preview');
+  if(!previewEl){
+    previewEl=document.createElement('div');
+    previewEl.id='conv-preview';
+    previewEl.style.cssText='margin-top:12px;';
+    specialEl.after(previewEl);
+  }
+  previewEl.innerHTML=
+    '<div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:16px 18px;">'
+    +'<div style="font-size:10px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;margin-bottom:12px;">過去の会話内容（参照）</div>'
+    +'<div style="margin-bottom:10px;">'
+    +'<div style="font-size:10px;color:var(--muted);margin-bottom:4px;letter-spacing:1px;">前回</div>'
+    +'<div style="font-size:13px;color:var(--text);line-height:1.7;white-space:pre-wrap;">'
+    +(c.conv1&&c.conv1.trim()?c.conv1:'<span style="color:var(--muted);font-style:italic;">記録なし</span>')
+    +'</div></div>'
+    +'<div>'
+    +'<div style="font-size:10px;color:var(--muted);margin-bottom:4px;letter-spacing:1px;">前々回</div>'
+    +'<div style="font-size:13px;color:var(--text);line-height:1.7;white-space:pre-wrap;">'
+    +(c.conv2&&c.conv2.trim()?c.conv2:'<span style="color:var(--muted);font-style:italic;">記録なし</span>')
+    +'</div></div>'
+    +'</div>';
+}
+function clearSel(){
+  selCust=null;
+  document.getElementById('sel-cust').classList.remove('show');
+  document.getElementById('sw').style.display='';
+  document.getElementById('si').value='';
+  document.getElementById('sr').classList.remove('show');
+  var sp=document.getElementById('sel-special');if(sp)sp.style.display='none';
+  var cp=document.getElementById('conv-preview');if(cp)cp.innerHTML='';
+}
+function rNext(s){
+  if(s===2){
+    if(!selCust){document.getElementById('e-sr').classList.add('show');return;}
+    var st=document.getElementById('f-staff-ret').value.trim();
+    if(!st){document.getElementById('fg-staff-ret').classList.add('has-err');return;}
+    document.getElementById('fg-staff-ret').classList.remove('has-err');
+    d.staff=st;addStaffSuggest(st);
+    hide('rs2');show('rs3');setProg(3,TR);document.getElementById('f-rdt').value=today();scr();}
+  else if(s===3){var v=document.getElementById('f-rdt').value;if(!v){document.getElementById('fg-rdt').classList.add('has-err');return;}document.getElementById('fg-rdt').classList.remove('has-err');d.date=v;d.nextMenu=pills('ps-rnm');d.nextVisit=pills('ps-rnv');
+    // show prev convs
+    var c=selCust;
+    var pb1=document.getElementById('pb1'),pb2=document.getElementById('pb2');
+    pb1.innerHTML=c.conv1&&c.conv1.trim()?'<div class="prev-txt">'+c.conv1+'</div>':'<div class="prev-empty">記録なし</div>';
+    pb2.innerHTML=c.conv2&&c.conv2.trim()?'<div class="prev-txt">'+c.conv2+'</div>':'<div class="prev-empty">記録なし</div>';
+    hide('rs3');show('rs4');setProg(4,TR);scr();
+    // カルテキャンバス初期化（表示後に実行）
+    setTimeout(function(){initKarte('ret');},200);
+  }
+}
+function rBack(s){if(s===3){hide('rs3');show('rs2');setProg(2,TR);}else if(s===4){hide('rs4');show('rs3');setProg(3,TR);}scr();}
+function submitRet(){
+  var c=selCust;
+  d.type='再来客';d.name=c.name;d.kana=c.kana||'';
+  d.daysSince=c.lastVisit?String(daysSince(c.lastVisit)):'—';
+  d.prevConv1=c.conv1||'';d.prevConv2=c.conv2||'';
+  d.conv1=document.getElementById('ta2').value.trim();
+  d.timestamp=new Date().toLocaleString('ja-JP');
+  // shift conv history
+  var db=getDB(),idx=db.findIndex(function(x){return x.id===c.id;});
+  if(idx!==-1){db[idx].conv2=db[idx].conv1||'';db[idx].conv1=d.conv1;db[idx].lastVisit=d.date;}
+  saveDB(db);
+  // カルテ・写真を保存（再来）
+  if(selCust){
+    var karteUrlR=getKarteDataURL('ret');
+    saveCustomerKarte(selCust.id, karteUrlR, [photoData['ret'][0],photoData['ret'][1],photoData['ret'][2]]);
+  }
+  showSuccess();sendGAS(Object.assign({},d));
+}
+
+// ── SUCCESS ──
+function showSuccess(){
+  document.querySelectorAll('.sec').forEach(function(s){s.classList.remove('active');});
+  document.getElementById('prog-wrap').classList.remove('show');
+  document.getElementById('sp').classList.add('active');scr();
+  var isNew=d.type==='新規顧客';
+  document.getElementById('s-ttl').textContent=d.name+' 様を'+(isNew?'登録':'更新')+'しました';
+  document.getElementById('s-sub').textContent='来店日：'+d.date;
+  document.getElementById('s-badge').innerHTML='<span class="type-badge '+(isNew?'new':'ret')+'">'+(isNew?'🌱 新規顧客':'🔁 再来客')+'</span>';
+  var rows=isNew?[
+    ['顧客分類',d.type],['氏名',d.name+(d.kana?'（'+d.kana+'）':'')],
+    ['担当スタッフ',d.staff||'—'],['来店経路',d.source],['連絡手段',d.contact],['来店動機',d.motive],
+    ['来店日',d.date],['次回提案',[d.nextMenu,d.nextVisit].filter(Boolean).join(' / ')||'—'],
+    ['特記事項',[d.tags,d.note].filter(Boolean).join(' / ')||'—'],
+    ['今回の会話',d.conv1||'—'],
+  ]:[
+    ['顧客分類',d.type],['担当スタッフ',d.staff||'—'],['氏名',d.name+(d.kana?'（'+d.kana+'）':'')],
+    ['来店日',d.date],
+    ['来店間隔',d.daysSince!=='—'?'<span class="days-hl"><span class="num">'+d.daysSince+'</span><span class="lbl">日ぶり</span></span>':'—'],
+    ['次回提案',[d.nextMenu,d.nextVisit].filter(Boolean).join(' / ')||'—'],
+    ['今回の会話',d.conv1||'—'],
+  ];
+  document.getElementById('sum').innerHTML=rows.map(function(r){return '<div class="sum-row"><div class="sum-k">'+r[0]+'</div><div class="sum-v">'+r[1]+'</div></div>';}).join('');
+}
+
+// ── RESET ──
+function resetAll(){
+  Object.keys(d).forEach(function(k){delete d[k];});ctype='';selCust=null;
+  document.getElementById('sp').classList.remove('active');
+  document.getElementById('prog-wrap').classList.remove('show');
+  document.querySelectorAll('.sec').forEach(function(s){s.classList.remove('active');});
+  show('s1');
+  document.querySelectorAll('.cls-card').forEach(function(c){c.classList.remove('selected');});
+  document.querySelectorAll('.pill').forEach(function(p){p.classList.remove('on');});
+  document.querySelectorAll('.ti,.voice-ta').forEach(function(el){el.value=''});addStaffSuggest('');
+  document.querySelectorAll('.has-err').forEach(function(el){el.classList.remove('has-err');});
+  document.querySelectorAll('.ei.show').forEach(function(el){el.classList.remove('show');});
+  clearSel();
+  ['cc1','cc2'].forEach(function(id){var el=document.getElementById(id);if(el)el.textContent='0';});
+  Object.keys(vRecs).forEach(function(k){try{vRecs[k].stop();}catch(e){}});vRecs={};
+  document.getElementById('f-ndt').value=today();document.getElementById('f-rdt').value=today();
+  // カルテ・写真リセット
+  photoData['new']=[null,null,null]; photoData['ret']=[null,null,null];
+  [0,1,2].forEach(function(i){
+    ['photo-slot-'+i,'photo-slot-r'+i].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el){el.innerHTML='<div class="ph-icon">📷</div><div class="ph-lbl">写真'+(i+1)+'</div>';}
+    });
+  });
+  clearKarte('new'); clearKarte('ret');
+  scr();
+}
+
+// ── VOICE ──
+function toggleVoice(taId,btnId,ccId){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert('音声入力はChrome（PC・Android）またはSafari（iOS）をご利用ください。');return;}
+  var btn=document.getElementById(btnId),lbl=btn.querySelector('span:last-child');
+  if(vRecs[taId]){vRecs[taId].stop();return;}
+  var rec=new SR();rec.lang='ja-JP';rec.continuous=true;rec.interimResults=true;
+  var ta=document.getElementById(taId),base=ta.value;
+  rec.onstart=function(){btn.classList.add('rec');lbl.textContent='■ 停止';vRecs[taId]=rec;};
+  rec.onresult=function(e){var fin='',itm='';for(var i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)fin+=e.results[i][0].transcript;else itm+=e.results[i][0].transcript;}ta.value=base+fin+itm;var cc=document.getElementById(ccId);if(cc)cc.textContent=ta.value.length;};
+  rec.onend=function(){btn.classList.remove('rec');lbl.textContent='🎤 音声入力';delete vRecs[taId];};
+  rec.onerror=function(e){btn.classList.remove('rec');lbl.textContent='🎤 音声入力';delete vRecs[taId];if(e.error!=='no-speech')alert('音声エラー: '+e.error);};
+  rec.start();
+}
+
+// ── PILLS ──
+function tog(el){el.classList.toggle('on');}
+function togS(el,pid){document.getElementById(pid).querySelectorAll('.pill').forEach(function(p){p.classList.remove('on');});el.classList.add('on');}
+function pills(id){return Array.prototype.slice.call(document.getElementById(id).querySelectorAll('.pill.on')).map(function(p){return p.textContent.trim();}).join('、');}
+
+// ── GAS ──
+async function sendGAS(entry){
+  var t=document.getElementById('toast');var sh=function(type,msg){t.className='toast show '+type;t.textContent=msg;};
+  if(!GAS_URL||GAS_URL.trim()===''||GAS_URL.includes('YOUR_GAS')){sh('warn','⚠️ GAS URLが未設定です。HTMLの GAS_URL を書き換えてください。');return;}
+  sh('sending','📤 スプレッドシートに送信中...');
+  try{await fetch(GAS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(entry)});sh('ok','✅ スプレッドシートへの転記が完了しました');}
+  catch(e){sh('err-t','❌ 送信エラー。GAS URLを確認してください。');}
+}
+
+// ── UTILS ──
+function today(){return new Date().toISOString().split('T')[0];}
+function scr(){window.scrollTo({top:0,behavior:'smooth'});}
+function daysSince(ds){return Math.floor((new Date()-new Date(ds))/86400000);}
+function show(id){document.getElementById(id).classList.add('active');}
+function hide(id){document.getElementById(id).classList.remove('active');}
+function sw(pre,from,to,total){hide(pre+from);show(pre+to);setProg(to,total);scr();}
+
+// ── CHAR COUNT ──
+['ta1','ta2'].forEach(function(id,i){var el=document.getElementById(id);if(!el)return;el.addEventListener('input',function(){var cc=document.getElementById('cc'+(i+1));if(cc)cc.textContent=el.value.length;});});
+
+// ════════════════════════════════════════
+// カルテ（手書き）機能
+// ════════════════════════════════════════
+var karteState = {
+  new: { mode:'draw', color:'#1A1714', size:3, drawing:false, lastX:0, lastY:0 },
+  ret: { mode:'draw', color:'#1A1714', size:3, drawing:false, lastX:0, lastY:0 },
+};
+var photoData = { new: [null,null,null], ret: [null,null,null] };
+
+function initKarte(type) {
+  var canvasId = type==='ret' ? 'karte-canvas-ret' : 'karte-canvas';
+  var canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d');
+  // キャンバスサイズをコンテナに合わせる
+  canvas.width = canvas.offsetWidth || 600;
+  canvas.height = 300;
+  ctx.fillStyle = '#FFFDF9';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  var st = karteState[type];
+
+  function getPos(e) {
+    var rect = canvas.getBoundingClientRect();
+    var scaleX = canvas.width / rect.width;
+    var scaleY = canvas.height / rect.height;
+    if (e.touches) {
+      return {
+        x: (e.touches[0].clientX - rect.left) * scaleX,
+        y: (e.touches[0].clientY - rect.top) * scaleY
+      };
+    }
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY
+    };
+  }
+
+  function startDraw(e) {
+    e.preventDefault();
+    st.drawing = true;
+    var pos = getPos(e);
+    st.lastX = pos.x; st.lastY = pos.y;
+    ctx.beginPath();
+    ctx.arc(pos.x, pos.y, (st.mode==='erase'?st.size*3:st.size)/2, 0, Math.PI*2);
+    ctx.fillStyle = st.mode==='erase' ? '#FFFDF9' : st.color;
+    ctx.fill();
+  }
+
+  function draw(e) {
+    if (!st.drawing) return;
+    e.preventDefault();
+    var pos = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(st.lastX, st.lastY);
+    ctx.lineTo(pos.x, pos.y);
+    ctx.strokeStyle = st.mode==='erase' ? '#FFFDF9' : st.color;
+    ctx.lineWidth = st.mode==='erase' ? st.size*3 : st.size;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    st.lastX = pos.x; st.lastY = pos.y;
+  }
+
+  function endDraw(e) { st.drawing = false; }
+
+  canvas.addEventListener('mousedown', startDraw);
+  canvas.addEventListener('mousemove', draw);
+  canvas.addEventListener('mouseup', endDraw);
+  canvas.addEventListener('mouseleave', endDraw);
+  canvas.addEventListener('touchstart', startDraw, {passive:false});
+  canvas.addEventListener('touchmove', draw, {passive:false});
+  canvas.addEventListener('touchend', endDraw);
+}
+
+function setKarteMode(mode, type) {
+  var t = type || 'new';
+  karteState[t].mode = mode;
+  var sfx = t==='ret' ? '-r' : '';
+  document.getElementById('karte-mode-draw'+sfx).classList.toggle('active', mode==='draw');
+  document.getElementById('karte-mode-erase'+sfx).classList.toggle('active', mode==='erase');
+}
+
+function setKarteColor(color, el, type) {
+  var t = type || 'new';
+  karteState[t].color = color;
+  karteState[t].mode = 'draw';
+  var sfx = t==='ret' ? '-r' : '';
+  // Update dot selection in same toolbar
+  el.closest('.karte-toolbar').querySelectorAll('.color-dot').forEach(function(d){d.classList.remove('selected');});
+  el.classList.add('selected');
+  setKarteMode('draw', t);
+}
+
+function clearKarte(type) {
+  var t = type || 'new';
+  var canvasId = t==='ret' ? 'karte-canvas-ret' : 'karte-canvas';
+  var canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#FFFDF9';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
+function getKarteDataURL(type) {
+  var t = type || 'new';
+  var canvasId = t==='ret' ? 'karte-canvas-ret' : 'karte-canvas';
+  var canvas = document.getElementById(canvasId);
+  if (!canvas) return null;
+  return canvas.toDataURL('image/png');
+}
+
+function loadKarteFromDataURL(dataUrl, type) {
+  var t = type || 'new';
+  var canvasId = t==='ret' ? 'karte-canvas-ret' : 'karte-canvas';
+  var canvas = document.getElementById(canvasId);
+  if (!canvas || !dataUrl) return;
+  var ctx = canvas.getContext('2d');
+  var img = new Image();
+  img.onload = function() { ctx.drawImage(img, 0, 0, canvas.width, canvas.height); };
+  img.src = dataUrl;
+}
+
+// ════════════════════════════════════════
+// 写真アップロード機能
+// ════════════════════════════════════════
+function triggerPhoto(idx, type) {
+  var t = type || 'new';
+  var inputId = t === 'ret' ? 'photo-input-r' + idx : 'photo-input-' + idx;
+  var input = document.getElementById(inputId);
+  if (input) input.click();
+}
+
+function handlePhoto(idx, input, type) {
+  var t = type || 'new';
+  var file = input.files && input.files[0];
+  if (!file) return;
+  var slotId = t === 'ret' ? 'photo-slot-r' + idx : 'photo-slot-' + idx;
+
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var dataUrl = e.target.result;
+    compressImage(dataUrl, 800, 0.75, function(compressed) {
+      photoData[t][idx] = compressed;
+      var slot = document.getElementById(slotId);
+      if (slot) {
+        slot.style.position = 'relative';
+        slot.innerHTML =
+          '<img src="' + compressed + '" alt="写真' + (idx+1) + '" style="width:100%;height:100%;object-fit:cover;border-radius:10px;">' +
+          '<button class="ph-del-btn" data-idx="' + idx + '" data-type="' + t + '" style="position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(196,106,90,0.9);color:#fff;border:none;font-size:12px;cursor:pointer;line-height:1;z-index:10;">✕</button>';
+        slot.style.position = 'relative';
+        slot.onclick = null;
+      }
+    });
+  };
+  reader.readAsDataURL(file);
+  try { input.value = ''; } catch(ex) {}
+}
+
+function compressImage(dataUrl, maxWidth, quality, callback) {
+  try {
+    var img = new Image();
+    img.onload = function() {
+      try {
+        var canvas = document.createElement('canvas');
+        var w = img.width, h = img.height;
+        if (w > maxWidth) { h = Math.round(h * maxWidth / w); w = maxWidth; }
+        canvas.width = w; canvas.height = h;
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        callback(canvas.toDataURL('image/jpeg', quality));
+      } catch(err) {
+        // If compression fails, use original
+        callback(dataUrl);
+      }
+    };
+    img.onerror = function() { callback(dataUrl); };
+    img.src = dataUrl;
+  } catch(e) {
+    callback(dataUrl);
+  }
+}
+
+function deletePhoto(idx, e, type) {
+  if (e) e.stopPropagation();
+  var t = type || 'new';
+  photoData[t][idx] = null;
+  var slotId = t === 'ret' ? 'photo-slot-r' + idx : 'photo-slot-' + idx;
+  var slot = document.getElementById(slotId);
+  if (slot) {
+    slot.innerHTML = '<div class="ph-icon">📷</div><div class="ph-lbl">写真' + (idx+1) + '</div>';
+    slot.style.position = '';
+    // Restore click handler
+    (function(i, tp) {
+      slot.onclick = function() { triggerPhoto(i, tp); };
+    })(idx, t);
+  }
+}
+
+// ════════════════════════════════════════
+// 顧客DB：カルテ・写真を含めて保存
+// ════════════════════════════════════════
+function saveCustomerKarte(customerId, karteDataUrl, photos) {
+  try {
+    var key = 'karte_'+customerId;
+    var existing = JSON.parse(localStorage.getItem(key)||'{}');
+    var entry = {
+      karte: karteDataUrl,
+      photos: photos,
+      date: new Date().toISOString().split('T')[0],
+      // 直前の記録を前回として保存
+      prevKarte: existing.karte || null,
+      prevPhotos: existing.photos || [null,null,null],
+    };
+    localStorage.setItem(key, JSON.stringify(entry));
+  } catch(e) {
+    console.error('カルテ保存エラー:', e);
+  }
+}
+
+function loadCustomerKarte(customerId) {
+  try {
+    return JSON.parse(localStorage.getItem('karte_'+customerId)||'{}');
+  } catch { return {}; }
+}
+
+// ── 再来客選択時に前回カルテ・写真を表示 ──
+function showPrevKarteAndPhotos(customerId) {
+  var data = loadCustomerKarte(customerId);
+
+  // 前回カルテ
+  var karteWrap = document.getElementById('prev-karte-wrap');
+  if (karteWrap) {
+    if (data.prevKarte) {
+      karteWrap.innerHTML =
+        '<div class="karte-preview">' +
+        '<div class="karte-preview-label">前回のカルテ（'+( data.date||'—')+'）</div>' +
+        '<img src="'+data.prevKarte+'" style="width:100%;max-height:240px;object-fit:contain;background:#FFFDF9;">' +
+        '</div>';
+    } else if (data.karte) {
+      karteWrap.innerHTML =
+        '<div class="karte-preview">' +
+        '<div class="karte-preview-label">前回のカルテ</div>' +
+        '<img src="'+data.karte+'" style="width:100%;max-height:240px;object-fit:contain;background:#FFFDF9;">' +
+        '</div>';
+    } else {
+      karteWrap.innerHTML = '<div class="prev-empty" style="color:var(--muted);font-size:12px;font-style:italic;">記録なし</div>';
+    }
+  }
+
+  // 前回写真
+  var photoWrap = document.getElementById('prev-photos-wrap');
+  if (photoWrap) {
+    var prevPhotos = data.prevPhotos || data.photos || [null,null,null];
+    var hasPhotos = prevPhotos.some(function(p){return p;});
+    if (hasPhotos) {
+      photoWrap.innerHTML = prevPhotos.map(function(p){
+        return p ? '<img src="'+p+'" alt="前回の写真">' : '';
+      }).join('');
+    } else {
+      photoWrap.innerHTML = '<div class="photos-prev-empty">記録なし</div>';
+    }
+  }
+}
+
+document.getElementById('f-ndt').value=today();
+document.getElementById('f-rdt').value=today();
+
+// Event delegation for photo delete buttons
+document.addEventListener('click', function(e) {
+  var btn = e.target;
+  if (btn.classList && btn.classList.contains('ph-del-btn')) {
+    e.stopPropagation();
+    var pidx = parseInt(btn.getAttribute('data-idx'));
+    var ptype = btn.getAttribute('data-type') || 'new';
+    deletePhoto(pidx, e, ptype);
+  }
+});
+
+// ── STAFF SUGGEST ──
+function getStaffList(){try{return JSON.parse(localStorage.getItem('hcs_staff')||'[]');}catch{return[];}}
+function addStaffSuggest(name){
+  if(!name)return;
+  var list=getStaffList();
+  if(!list.includes(name)){list.push(name);localStorage.setItem('hcs_staff',JSON.stringify(list));}
+  ['staff-suggest-new','staff-suggest-ret'].forEach(function(id){
+    var dl2=document.getElementById(id);if(!dl2)return;
+    dl2.innerHTML=getStaffList().map(function(n){return '<option value="'+n+'">';}).join('');
+  });
+}
+// init suggestions on load
+addStaffSuggest('');
+</script>
+</body>
+</html>
